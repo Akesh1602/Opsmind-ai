@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsMind AI — Enterprise Knowledge Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <!-- Auth Gate -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="18" stroke="url(#lg1)" stroke-width="2"/>
+            <path d="M12 20 C12 14 16 10 20 10 C24 10 28 14 28 20" stroke="url(#lg1)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="20" cy="26" r="4" fill="url(#lg1)"/>
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#7DF9B6"/>
+                <stop offset="100%" stop-color="#3BAFDA"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">OpsMind <em>AI</em></span>
+      </div>
+      <h2>Welcome back</h2>
+      <p class="auth-subtitle">Sign in to access your corporate knowledge assistant</p>
+      
+      <div id="auth-error" class="auth-error hidden"></div>
+      
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@company.com" value="admin@company.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" value="admin123" />
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="handleLogin()">
+        <span>Sign In</span>
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z"/></svg>
+      </button>
+      <p class="auth-hint">Demo: admin@company.com / admin123</p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="app hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon sm">
+            <svg viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="18" stroke="url(#lg2)" stroke-width="2"/>
+              <path d="M12 20 C12 14 16 10 20 10 C24 10 28 14 28 20" stroke="url(#lg2)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="20" cy="26" r="4" fill="url(#lg2)"/>
+              <defs><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#7DF9B6"/><stop offset="100%" stop-color="#3BAFDA"/></linearGradient></defs>
+            </svg>
+          </div>
+          <span>OpsMind <em>AI</em></span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="showPanel('chat')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Ask Anything</span>
+        </button>
+        <button class="nav-item" onclick="showPanel('documents')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+          <span>Knowledge Base</span>
+        </button>
+        <button class="nav-item" id="admin-nav-btn" onclick="showPanel('admin')" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <div>
+            <div class="user-name" id="user-name">Admin</div>
+            <div class="user-role" id="user-role">Administrator</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()" title="Logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+      <!-- CHAT PANEL -->
+      <section id="panel-chat" class="panel active">
+        <div class="chat-header">
+          <div>
+            <h1>Ask your knowledge base</h1>
+            <p>Get instant, cited answers from your company's documents</p>
+          </div>
+          <button class="btn-new-chat" onclick="newChat()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Chat
+          </button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-welcome">
+            <div class="welcome-icon">
+              <svg viewBox="0 0 60 60" fill="none">
+                <circle cx="30" cy="30" r="28" stroke="url(#wg)" stroke-width="2" opacity="0.5"/>
+                <path d="M18 30 C18 21 23 15 30 15 C37 15 42 21 42 30" stroke="url(#wg)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="30" cy="38" r="6" fill="url(#wg)"/>
+                <defs><linearGradient id="wg" x1="0" y1="0" x2="60" y2="60"><stop offset="0%" stop-color="#7DF9B6"/><stop offset="100%" stop-color="#3BAFDA"/></linearGradient></defs>
+              </svg>
+            </div>
+            <h2>How can I help you today?</h2>
+            <p>I have access to your company's knowledge base. Ask me anything about policies, procedures, or guidelines.</p>
+            <div class="suggestion-chips">
+              <button class="chip" onclick="sendSuggestion(this)">How do I process a refund?</button>
+              <button class="chip" onclick="sendSuggestion(this)">What is the sick leave policy?</button>
+              <button class="chip" onclick="sendSuggestion(this)">How to onboard a new employee?</button>
+              <button class="chip" onclick="sendSuggestion(this)">What are the expense claim procedures?</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="chat-input-wrapper">
+            <textarea 
+              id="chat-input" 
+              placeholder="Ask anything about your company policies..."
+              rows="1"
+              onkeydown="handleKeyDown(event)"
+              oninput="autoResize(this)"
+            ></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </div>
+          <p class="input-hint">OpsMind AI only answers from indexed documents. Unverifiable questions return "I don't know."</p>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS PANEL -->
+      <section id="panel-documents" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1>Knowledge Base</h1>
+            <p>Manage your indexed documents and SOPs</p>
+          </div>
+          <label class="btn-upload" for="file-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload PDF
+          </label>
+          <input type="file" id="file-input" accept=".pdf" style="display:none" onchange="handleFileUpload(event)" />
+        </div>
+
+        <!-- Upload progress -->
+        <div id="upload-progress" class="upload-progress hidden">
+          <div class="progress-card">
+            <div class="progress-info">
+              <span id="upload-filename">Uploading...</span>
+              <span id="upload-percent">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p id="upload-status" class="progress-status">Parsing PDF and generating embeddings...</p>
+          </div>
+        </div>
+
+        <div class="documents-grid" id="documents-grid">
+          <div class="loading-state">Loading documents...</div>
+        </div>
+      </section>
+
+      <!-- ADMIN PANEL -->
+      <section id="panel-admin" class="panel">
+        <div class="panel-header">
+          <div>
+            <h1>Analytics Dashboard</h1>
+            <p>Knowledge base usage insights</p>
+          </div>
+          <button class="btn-refresh" onclick="loadAdminData()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon docs-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-docs">—</div>
+              <div class="stat-label">Indexed Documents</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon chunks-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-chunks">—</div>
+              <div class="stat-label">Vector Chunks</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon queries-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-queries">—</div>
+              <div class="stat-label">Total Queries</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon today-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-today">—</div>
+              <div class="stat-label">Queries Today</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="analytics-card">
+            <h3>Top Accessed Documents</h3>
+            <div id="top-documents-list" class="analytics-list">
+              <div class="loading-state">Loading...</div>
+            </div>
+          </div>
+          <div class="analytics-card">
+            <h3>Most Accessed Pages</h3>
+            <div id="top-pages-list" class="analytics-list">
+              <div class="loading-state">Loading...</div>
+            </div>
+          </div>
+          <div class="analytics-card full-width">
+            <h3>Recent Queries</h3>
+            <div id="recent-queries-list" class="recent-queries">
+              <div class="loading-state">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
